@@ -1,0 +1,94 @@
+﻿@page "/"
+@inject IJSRuntime JS
+
+<div class="two-panel-layout">
+    <div class="panel-left">
+        <p>@Status</p>
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th></th>
+                    <th>Row 1</th>
+                    <th>Row 2</th>
+                    <th>Row 3</th>
+                    <th>Row 4</th>
+                    <th>Row 5</th>
+                </tr>
+                    
+            </thead>
+            <tbody>
+                <tr>
+                    <th>Y-Offset</th>
+                    <td><InputNumber @bind-Value="KeyboardVariables.Columns[0].YOffset" class="form-control" style="width:120px" /></td>
+                    <td><InputNumber @bind-Value="KeyboardVariables.Columns[1].YOffset" class="form-control" style="width:120px" /></td>
+                    <td><InputNumber @bind-Value="KeyboardVariables.Columns[2].YOffset" class="form-control" style="width:120px" /></td>
+                    <td><InputNumber @bind-Value="KeyboardVariables.Columns[3].YOffset" class="form-control" style="width:120px" /></td>
+                    <td><InputNumber @bind-Value="KeyboardVariables.Columns[4].YOffset" class="form-control" style="width:120px" /></td>
+                </tr>
+                <tr>
+                    <th>Z-Offset</th>
+                    <td><InputNumber @bind-Value="KeyboardVariables.Columns[0].ZOffset" class="form-control" style="width:120px" /></td>
+                    <td><InputNumber @bind-Value="KeyboardVariables.Columns[1].ZOffset" class="form-control" style="width:120px" /></td>
+                    <td><InputNumber @bind-Value="KeyboardVariables.Columns[2].ZOffset" class="form-control" style="width:120px" /></td>
+                    <td><InputNumber @bind-Value="KeyboardVariables.Columns[3].ZOffset" class="form-control" style="width:120px" /></td>
+                    <td><InputNumber @bind-Value="KeyboardVariables.Columns[4].ZOffset" class="form-control" style="width:120px" /></td>
+                </tr>
+                <tr>
+                    <th>Rotation</th>
+                    <td><InputNumber @bind-Value="KeyboardVariables.Columns[0].Rotation" class="form-control" style="width:120px" /></td>
+                    <td><InputNumber @bind-Value="KeyboardVariables.Columns[1].Rotation" class="form-control" style="width:120px" /></td>
+                    <td><InputNumber @bind-Value="KeyboardVariables.Columns[2].Rotation" class="form-control" style="width:120px" /></td>
+                    <td><InputNumber @bind-Value="KeyboardVariables.Columns[3].Rotation" class="form-control" style="width:120px" /></td>
+                    <td><InputNumber @bind-Value="KeyboardVariables.Columns[4].Rotation" class="form-control" style="width:120px" /></td>
+                </tr>
+                <tr>
+                    <th>Column Spacing</th>
+                    <td><InputNumber @bind-Value="KeyboardVariables.columnSpacing" class="form-control" style="width:120px" /></td>
+                    <th>Row Spacing</th>
+                    <td><InputNumber @bind-Value="KeyboardVariables.rowSpacing" class="form-control" style="width:120px" /></td>
+                    <button class="btn btn-primary" @onclick="GenerateModel">Generate Model</button>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <div class="panel-right">
+        <canvas id="stlCanvas" style="width:250px; height:250px; display:block;"></canvas>
+    </div>
+</div>
+
+
+@code {
+
+    private KeyboardVariables KeyboardVariables = new KeyboardVariables();
+    private string Status = "";
+
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+
+            var SCADCode = KeyboardVariables.BuildScad();
+            var stlData = await JS.InvokeAsync<string>("OpenSCADInterop.compile", SCADCode);
+            await JS.InvokeVoidAsync("threeInterop.loadScene", "stlCanvas", stlData);
+
+
+        }
+    }
+
+
+    private async Task GenerateModel()
+    {
+
+        Status = "Compiling...";
+        StateHasChanged();
+        var SCADCode = KeyboardVariables.BuildScad();
+        var stlData = await JS.InvokeAsync<string>("OpenSCADInterop.compile", SCADCode);
+        await JS.InvokeVoidAsync("threeInterop.loadScene", "stlCanvas", stlData);
+
+        Status = "Rendered!";
+        StateHasChanged();
+            
+    }
+
+}
